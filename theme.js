@@ -1,0 +1,97 @@
+// Appearance only. This module must not touch appointment records,
+// logged-in accounts, payments, or any existing request handlers.
+const themeStyle = `<style id="santino-theme-style">
+.theme-row{display:flex;justify-content:flex-end;align-items:center;padding:4px 17px 8px;gap:8px}
+.theme-control{display:inline-flex;align-items:center;flex-wrap:nowrap;gap:7px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--white);padding:4px 12px;min-height:44px;max-width:100%}
+.theme-control svg{width:17px;height:17px;flex:none;color:var(--lime)}
+.theme-control>span{font-size:.86rem;font-weight:600}
+#santino-theme-select{border:0;background:transparent;color:inherit;font:600 .9rem/1.35 var(--sans);min-height:36px;max-width:100%;cursor:pointer}
+#santino-theme-select:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:6px}
+#santino-theme-select option{background:var(--card);color:var(--white)}
+html[data-santino-theme="light"]{
+  color-scheme:light;
+  --bg:#f7f8f3;--outer:#eaece5;--card:#fff;--field:#f4f6ef;--selected:#eaf5d1;--line:#c8d0bf;
+  --lime:#466500;--white:#182013;--muted:#4e5947;
+  --highlight:#c8ff3d;--outline:#668b16;--primary-text:#141a09;
+}
+html[data-santino-theme="light"] .shell{box-shadow:0 14px 50px #18201315}
+/* The original photographic header remains deliberately cinematic; the
+   light gradient below it and the visible selector give the panel its mode. */
+html[data-santino-theme="light"] .hero{color:#f5f2eb}
+html[data-santino-theme="light"] .hero .kicker,html[data-santino-theme="light"] .hero h1 span{color:#c8ff3d}
+html[data-santino-theme="light"] .hero .sub{color:#e8e5df}
+html[data-santino-theme="light"] .hero::after{background:linear-gradient(180deg,#100c0922 0%,#100c0970 48%,#100c09 98%)}
+html[data-santino-theme="light"] .live{background:#f4f6ef;border-color:#b1c88e;color:#365600}
+html[data-santino-theme="light"] .live[data-state="offline"],html[data-santino-theme="light"] .live[data-state="error"]{color:#922f25;border-color:#cf9a90;background:#fce7e3}
+html[data-santino-theme="light"] .live[data-state="offline"]::before,html[data-santino-theme="light"] .live[data-state="error"]::before{background:#ad3e30}
+html[data-santino-theme="light"] .live[data-state="poll"],html[data-santino-theme="light"] .live[data-state="connecting"]{color:#764a00;border-color:#ccaa63;background:#fff1d5}
+html[data-santino-theme="light"] .live[data-state="poll"]::before,html[data-santino-theme="light"] .live[data-state="connecting"]::before{background:#a16f12}
+html[data-santino-theme="light"] .metric.wide,html[data-santino-theme="light"] .next-card{background:radial-gradient(ellipse at 90% 0%,#eff8df,#fff 68%);border-color:#9cb76f;box-shadow:0 10px 26px #1820130e}
+html[data-santino-theme="light"] .btn.primary{background:#c8ff3d;color:#141a09;border-color:#9cbd33;box-shadow:0 5px 20px #9cbd3320}
+html[data-santino-theme="light"] .tab[aria-pressed="true"],html[data-santino-theme="light"] .btn.active{background:#eaf5d1;color:#365600;border-color:#668b16;box-shadow:inset 0 0 0 1px #668b1618}
+html[data-santino-theme="light"] .btn.danger{background:#fce7e3;color:#8b241a;border-color:#cf9a90}
+html[data-santino-theme="light"] .control input::placeholder{color:#65705d}
+html[data-santino-theme="light"] .control input:focus,html[data-santino-theme="light"] .control select:focus{border-color:#668b16;box-shadow:0 0 0 3px #668b1620}
+html[data-santino-theme="light"] .control select option{background:#fff;color:#182013}
+html[data-santino-theme="light"] .slot-photo,html[data-santino-theme="light"] .rank-row img{border-color:#b1c88e}
+html[data-santino-theme="light"] .state{color:#365600;background:#eaf5d1;border-color:#9cb76f}
+html[data-santino-theme="light"] .state[data-status="pending"]{color:#764a00;background:#fff1d5;border-color:#ccaa63}
+html[data-santino-theme="light"] :is(.state[data-status="cancelled"],.state[data-status="absent"],.state[data-status="expired"]){color:#8b241a;background:#fce7e3;border-color:#cf9a90}
+html[data-santino-theme="light"] .state[data-status="done"]{color:#225d36;background:#e7f5e9;border-color:#acd1b0}
+html[data-santino-theme="light"] :is(.avatar,.photo-preview){background:#eaf5d1;color:#365600;border-color:#9cb76f}
+html[data-santino-theme="light"] .empty{border-color:#b5c5a2}
+html[data-santino-theme="light"] .msg{color:#764a00;background:#fff1d5;border-color:#ccaa63}
+html[data-santino-theme="light"] .msg.good{color:#365600;background:#eaf5d1;border-color:#b1c88e}
+html[data-santino-theme="light"] .msg.bad{color:#8b241a;background:#fce7e3;border-color:#cf9a90}
+html[data-santino-theme="light"] :is(.notice,.photo-help){color:#4e5947}
+html[data-santino-theme="light"] .photo-picker::file-selector-button{border-color:#668b16;background:#eaf5d1;color:#365600}
+html[data-santino-theme="light"] .progress-track{background:#d4dbcb}
+html[data-santino-theme="light"] .progress-fill{background:linear-gradient(90deg,#668b16,#a8d426)}
+html[data-santino-theme="light"] .metric.updated{animation-name:santino-light-metric-update}
+html[data-santino-theme="light"] .slot.new-update{animation-name:santino-light-new-turn;border-color:#668b16}
+@keyframes santino-light-metric-update{0%{background-color:#eaf5d1;box-shadow:0 0 15px #9cbd3340}100%{box-shadow:none}}
+@keyframes santino-light-new-turn{from{box-shadow:0 0 0 0 #9cbd3355;background:#eaf5d1}to{box-shadow:0 0 0 12px #c8ff3d00}}
+html[data-santino-theme="light"] .sai{--ai-lime:#466500;--ai-line:#b1c88e;background:radial-gradient(ellipse at 100% 0%,#eaf5d1,transparent 48%),#fff;color:#182013;box-shadow:0 12px 24px #18201310}
+html[data-santino-theme="light"] :is(.sai-mark,.sai-msg.mine,.sai-params,.sai-facts){background:#eaf5d1;border-color:#b1c88e;color:#26331a}
+html[data-santino-theme="light"] .sai-mark{box-shadow:none}
+html[data-santino-theme="light"] .sai-mark::after{background:#668b16;box-shadow:0 0 0 3px #fff}
+html[data-santino-theme="light"] :is(.sai-arrow,.sai-library,.sai-msg,.sai-chip,.sai-reserve,.sai-mode,.sai-cat,.sai-tool,.sai-aux button,.sai-msg-actions button){background:#f4f6ef;border-color:#c8d0bf;color:#182013}
+html[data-santino-theme="light"] :is(.sai-context,.sai-tag,.sai-meta,.sai-wait,.sai-disclaimer,.sai-status,.sai-quota,.sai-params p,.sai-field,.sai-compose-meta,.sai-no-results,.sai-factnote){color:#4e5947}
+html[data-santino-theme="light"] :is(.sai-library-toggle,.sai-library-toggle span,.sai-tool small,.sai-facts summary,.sai-factrow b,.sai-model-badge,.sai-copy-status,.sai-overline){color:#365600}
+html[data-santino-theme="light"] .sai-clear{background:transparent;color:#365600}
+html[data-santino-theme="light"] :is(.sai-input,.sai-search,.sai-field input,.sai-field select){background:#fff;color:#182013;border-color:#c8d0bf}
+html[data-santino-theme="light"] :is(.sai-input,.sai-search)::placeholder{color:#65705d}
+html[data-santino-theme="light"] .sai-send,html[data-santino-theme="light"] .sai-cat[aria-pressed=true]{background:#c8ff3d;color:#141a09;border-color:#9cbd33}
+html[data-santino-theme="light"] :is(.sai-chip,.sai-clear,.sai-reserve):active{background:#eaf5d1}
+html[data-santino-theme="light"] .sai-msg-actions button[aria-pressed=true]{background:#eaf5d1;color:#365600;border-color:#668b16}
+html[data-santino-theme="light"] .sai-stop{color:#764a00!important;border-color:#ccaa63!important;background:#fff1d5}
+html[data-santino-theme="light"] .sai-status::before{background:#668b16;box-shadow:none}
+html[data-santino-theme="light"] .sai-status[data-state=offline]{color:#922f25}
+html[data-santino-theme="light"] .sai-status[data-state=offline]::before{background:#ad3e30}
+html[data-santino-theme="light"] .mp-row-badge,html[data-santino-theme="light"] .mp-row-badge[data-state=paid]{color:#365600;background:#eaf5d1;border-color:#b1c88e}
+html[data-santino-theme="light"] :is(.mp-row-badge[data-state=review],.mp-row-badge[data-state=refunded],.mp-row-badge[data-state=charged_back]){color:#764a00;background:#fff1d5;border-color:#ccaa63}
+html[data-santino-theme="light"] .mp-panel-alert{background:#fff1d5;border-color:#ccaa63}
+html[data-santino-theme="light"] .mp-panel-alert :is(p,h3){color:#764a00}
+html[data-santino-theme="light"] .mp-panel-alert article{border-color:#d9be83}
+@media(max-width:350px){.theme-row{padding-inline:11px}.theme-control{max-width:100%}}
+</style>`;
+const themeScript=`<script id="santino-theme-js">
+(()=> {
+ const key="santino-staff-theme-v1",valid=v=>["auto","light","dark"].includes(v);
+ let choice="auto";try{const v=localStorage.getItem(key);if(valid(v))choice=v}catch{}
+ const system=window.matchMedia("(prefers-color-scheme: light)");
+ function apply(){const light=choice==="light"||(choice==="auto"&&system.matches);document.documentElement.setAttribute("data-santino-theme",light?"light":"dark");const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",light?"#f7f8f3":"#100c09");const select=document.getElementById("santino-theme-select");if(select)select.value=choice}
+ apply();
+ const changed=()=>{if(choice==="auto")apply()};
+ if(system.addEventListener)system.addEventListener("change",changed);else system.addListener?.(changed);
+ document.addEventListener("DOMContentLoaded",()=>{const select=document.getElementById("santino-theme-select");if(!select)return;select.value=choice;select.addEventListener("change",()=>{choice=valid(select.value)?select.value:"auto";try{localStorage.setItem(key,choice)}catch{}apply()})},{once:true});
+ window.addEventListener("storage",e=>{if(e.key===key||e.key===null){choice=valid(e.newValue)?e.newValue:"auto";apply()}});
+})();
+</script>`;
+const control=`<div class="theme-row"><label class="theme-control" for="santino-theme-select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg><span>Tema</span><select id="santino-theme-select" aria-label="Tema del panel"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label></div>`;
+export function staffThemeUI(page){
+ if(typeof page!=="string"||page.includes('id="santino-theme-style"'))return page;
+ const marker='</header>';
+ if(!page.includes(marker)||!page.includes('</head>')||page.indexOf(marker)!==page.lastIndexOf(marker))return page;
+ return page.replace(marker,marker+control).replace('</head>',themeStyle+themeScript+'</head>');
+}
