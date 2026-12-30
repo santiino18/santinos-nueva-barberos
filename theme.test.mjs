@@ -41,8 +41,8 @@ test('staff routes serve one selector before login/app, preserve all existing HT
 });
 test('system, explicit selection, cross-tab, reload and invalid saved value',()=>{
  const h=harness({systemLight:true});
- assert.equal(h.root['data-santino-theme'],'light');assert.equal(h.meta.content,'#f7f8f3');assert.equal(h.select.value,'auto');
- h.system(false);assert.equal(h.root['data-santino-theme'],'dark');
+ assert.equal(h.root['data-santino-theme'],'light');assert.equal(h.meta.content,'#f4f5f5');assert.equal(h.select.value,'auto');
+ h.system(false);assert.equal(h.root['data-santino-theme'],'dark');assert.equal(h.meta.content,'#100c09');
  h.change('light');h.system(false);assert.equal(h.root['data-santino-theme'],'light');assert.equal(h.stored.get('santino-staff-theme-v1'),'light');
  h.change('dark');h.system(true);assert.equal(h.root['data-santino-theme'],'dark');
  h.storage('auto');assert.equal(h.root['data-santino-theme'],'light');assert.equal(h.select.value,'auto');
@@ -59,4 +59,11 @@ test('staff API routing, role, origin restrictions and forwarding are not modifi
  assert.equal(seen.headers.get('x-santino-internal-site'),'staff');
  assert.equal((await worker.fetch(new Request('https://fixture.invalid/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}),fixture)).status,403);
  assert.equal((await worker.fetch(new Request('https://fixture.invalid/api/staff',{method:'POST',headers:{'Origin':'https://fixture.invalid','Content-Type':'application/json'},body:'{}'}),fixture)).status,404);
+});
+
+test('light palette uses neutral grays while maintaining green accents and dark originals',()=>{
+ const css=result.match(/<style id="santino-theme-style">([\s\S]*?)<\/style>/)[1];
+ const vars=css.match(/html\[data-santino-theme="light"\]\{([^}]*)\}/)[1];
+ for(const [name,value] of Object.entries({'bg':'#f4f5f5','outer':'#e9ebec','card':'#fcfcfd','field':'#eff1f1','line':'#cdd2d3','soft-line':'#d7dcdd','hover':'#e7eaeb','selected':'#eaf5d1','highlight':'#c8ff3d'}))assert.match(vars,new RegExp('--'+name+':'+value+';'));
+ assert.match(css,/:hover\{background:var\(--hover\)\}/);
 });
