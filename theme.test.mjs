@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {registerHooks} from 'node:module';
+import {staffThemeUI} from './theme.js';
+registerHooks({load(url,context,nextLoad){
+ if(url.endsWith('.html'))return {format:'module',source:'export default '+JSON.stringify(readFileSync(new URL(url),'utf8')),shortCircuit:true};
+ return nextLoad(url,context);
+}});
+const {default:worker}=await import('./worker.js');
+const original=readFileSync(new URL('./barberos-fotos.html',import.meta.url),'utf8');
+const result=staffThemeUI(original);
+const themeCode=result.match(/<script id="santino-theme-js">([\s\S]*?)<\/script>/)[1];
+function harness({systemLight=false,saved='auto',blocked=false,legacy=false}={}){
+ const docListeners={},winListeners={},mediaListeners={},selectListeners={},stored=new Map();
+ if(saved)stored.set('santino-staff-theme-v1',saved);
+ const root={setAttribute:(k,v)=>root[k]=v},meta={setAttribute:(k,v)=>meta[k]=v};
+ const select={value:'',addEventListener:(k,fn)=>selectListeners[k]=fn};
+ let ready=false;
+ const media={matches:systemLight,[legacy?'addListener':'addEventListener']:(...args)=>mediaListeners.change=args.at(-1)};
+ const document={documentElement:root,querySelector:()=>meta,getElementById:()=>ready?select:null,addEventListener:(k,fn)=>docListeners[k]=fn};
+ const window={matchMedia:()=>media,addEventListener:(k,fn)=>winListeners[k]=fn};
+ const localStorage={getItem:k=>{if(blocked)throw Error('denied');return stored.get(k)},setItem:(k,v)=>{if(blocked)throw Error('denied');stored.set(k,v)}};
+ vm.runInNewContext(themeCode,{document,window,localStorage});ready=true;docListeners.DOMContentLoaded();
+ return {root,meta,select,stored,change:v=>{select.value=v;selectListeners.change()},system:v=>{media.matches=v;mediaListeners.change()},storage:v=>winListeners.storage({key:'santino-staff-theme-v1',newValue:v})};
+}
+test('staff routes serve one selector before login/app, preserve all existing HTML and script content',async()=>{
+ for(const path of ['/','/equipo','/barberos']){
+  const res=await worker.fetch(new Request('https://fixture.invalid'+path),{});
+  assert.equal(res.status,200);assert.equal(await res.text(),result);
+ }
+ for(const id of ['santino-theme-style','santino-theme-js','santino-theme-select','login','sessionbar','app','login-form','santino-ai','mp-alerts'])assert.equal(result.split('id="'+id+'"').length,2,id);
+ assert.ok(result.indexOf('id="santino-theme-select"')<result.indexOf('id="login-form"'));
+ assert.equal(staffThemeUI(result),result);
+ assert.equal(staffThemeUI('<html/>'),'<html/>');
+ const reverted=result.replace(/<style id="santino-theme-style">[\s\S]*?<\/style>/,'').replace(/<script id="santino-theme-js">[\s\S]*?<\/script>/,'').replace(/<div class="theme-row">[\s\S]*?<\/div>/,'');
+ assert.equal(reverted,original);
+ assert.doesNotMatch(themeCode,/\bfetch\s*\(|\/api\/|clear\(|removeItem\(/);
+ assert.equal((await worker.fetch(new Request('https://fixture.invalid/barberos',{method:'HEAD'}),{})).body,null);
+});
+test('system, explicit selection, cross-tab, reload and invalid saved value',()=>{
+ const h=harness({systemLight:true});
+ assert.equal(h.root['data-santino-theme'],'light');assert.equal(h.meta.content,'#f7f8f3');assert.equal(h.select.value,'auto');
+ h.system(false);assert.equal(h.root['data-santino-theme'],'dark');
+ h.change('light');h.system(false);assert.equal(h.root['data-santino-theme'],'light');assert.equal(h.stored.get('santino-staff-theme-v1'),'light');
+ h.change('dark');h.system(true);assert.equal(h.root['data-santino-theme'],'dark');
+ h.storage('auto');assert.equal(h.root['data-santino-theme'],'light');assert.equal(h.select.value,'auto');
+ assert.equal(harness({saved:'dark',systemLight:true}).root['data-santino-theme'],'dark');
+ assert.equal(harness({saved:'bogus',systemLight:true}).root['data-santino-theme'],'light');
+});
+test('disabled storage and older media query API remain functional',()=>{
+ const h=harness({blocked:true,legacy:true,systemLight:true});
+ assert.equal(h.root['data-santino-theme'],'light');h.system(false);assert.equal(h.root['data-santino-theme'],'dark');h.change('light');assert.equal(h.root['data-santino-theme'],'light');
+});
+test('staff API routing, role, origin restrictions and forwarding are not modified',async()=>{
+ let seen;const fixture={AGENDA:{idFromName:n=>n,get:id=>({fetch:r=>{seen=r;return Response.json({ok:true})}})}};
+ assert.equal((await worker.fetch(new Request('https://fixture.invalid/api/dashboard',{headers:{'x-santino-internal-site':'owner'}}),fixture)).status,200);
+ assert.equal(seen.headers.get('x-santino-internal-site'),'staff');
+ assert.equal((await worker.fetch(new Request('https://fixture.invalid/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}),fixture)).status,403);
+ assert.equal((await worker.fetch(new Request('https://fixture.invalid/api/staff',{method:'POST',headers:{'Origin':'https://fixture.invalid','Content-Type':'application/json'},body:'{}'}),fixture)).status,404);
+});
