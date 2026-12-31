@@ -76,3 +76,14 @@ test('first visit defaults to light even when the device uses dark mode',()=>{
  h.change('dark');assert.equal(h.root['data-santino-theme'],'dark');
  h.change('auto');assert.equal(h.root['data-santino-theme'],'dark');
 });
+
+test('critical light text and action colors meet contrast targets',()=>{
+ const css=result.match(/<style id="santino-theme-style">([\s\S]*?)<\/style>/)[1];
+ const luminance=hex=>{let v=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4);return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]};
+ const ratio=(a,b)=>{let [x,y]=[luminance(a),luminance(b)].sort((a,b)=>a-b);return (y+0.05)/(x+0.05)};
+ for(const bg of ['#d9dddf','#e5e8ea','#dfe3e5','#eaf5d1'])assert.ok(ratio('#365600',bg)>=4.5);
+ assert.ok(ratio('#111111','#b5e928')>=4.5);
+ assert.ok(ratio('#687277','#d9dddf')>=3);
+ assert.ok(css.includes('#234b91'));
+ assert.ok(css.includes('2px solid #111'));
+});

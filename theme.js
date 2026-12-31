@@ -11,7 +11,7 @@ const themeStyle = `<style id="santino-theme-style">
 html[data-santino-theme="light"]{
   color-scheme:light;
   --bg:#d9dddf;--outer:#cdd2d4;--card:#e5e8ea;--field:#dfe3e5;--selected:#eaf5d1;--line:#b7bfc2;--soft-line:#c3cace;--hover:#d3d8da;
-  --lime:#466500;--white:#182013;--muted:#4e5947;
+  --lime:#365600;--white:#182013;--muted:#4e5947;
   --highlight:#c8ff3d;--outline:#668b16;--primary-text:#141a09;
 }
 html[data-santino-theme="light"] .shell{box-shadow:0 14px 50px #18201315}
@@ -34,7 +34,7 @@ html[data-santino-theme="light"] .btn.primary{background:#c8ff3d;color:#141a09;b
 html[data-santino-theme="light"] .tab[aria-pressed="true"],html[data-santino-theme="light"] .btn.active{background:#eaf5d1;color:#365600;border-color:#668b16;box-shadow:inset 0 0 0 1px #668b1618}
 html[data-santino-theme="light"] .btn.danger{background:#fce7e3;color:#8b241a;border-color:#cf9a90}
 @media(hover:hover){html[data-santino-theme="light"] :is(.btn:not(.primary,.active,.danger),.tab:not([aria-pressed="true"]),.chip-btn,.sai-chip,.sai-tool,.sai-mode,.sai-msg-actions button:not([aria-pressed="true"])):hover{background:var(--hover)}}
-html[data-santino-theme="light"] .control input::placeholder{color:#65705d}
+html[data-santino-theme="light"] .control input::placeholder{color:#465143}
 html[data-santino-theme="light"] .control input:focus,html[data-santino-theme="light"] .control select:focus{border-color:#668b16;box-shadow:0 0 0 3px #668b1620}
 html[data-santino-theme="light"] .control select option{background:var(--card);color:#182013}
 html[data-santino-theme="light"] .slot-photo,html[data-santino-theme="light"] .rank-row img{border-color:#b1c88e}
@@ -64,7 +64,7 @@ html[data-santino-theme="light"] :is(.sai-context,.sai-tag,.sai-meta,.sai-wait,.
 html[data-santino-theme="light"] :is(.sai-library-toggle,.sai-library-toggle span,.sai-tool small,.sai-facts summary,.sai-factrow b,.sai-model-badge,.sai-copy-status,.sai-overline){color:#365600}
 html[data-santino-theme="light"] .sai-clear{background:transparent;color:#365600}
 html[data-santino-theme="light"] :is(.sai-input,.sai-search,.sai-field input,.sai-field select){background:var(--card);color:#182013;border-color:var(--line)}
-html[data-santino-theme="light"] :is(.sai-input,.sai-search)::placeholder{color:#65705d}
+html[data-santino-theme="light"] :is(.sai-input,.sai-search)::placeholder{color:#465143}
 html[data-santino-theme="light"] .sai-send,html[data-santino-theme="light"] .sai-cat[aria-pressed=true]{background:#c8ff3d;color:#141a09;border-color:#9cbd33}
 html[data-santino-theme="light"] :is(.sai-chip,.sai-clear,.sai-reserve):active{background:#eaf5d1}
 html[data-santino-theme="light"] .sai-msg-actions button[aria-pressed=true]{background:#eaf5d1;color:#365600;border-color:#668b16}
@@ -78,6 +78,13 @@ html[data-santino-theme="light"] .mp-panel-alert{background:#fff1d5;border-color
 html[data-santino-theme="light"] .mp-panel-alert :is(p,h3){color:#764a00}
 html[data-santino-theme="light"] .mp-panel-alert article{border-color:#d9be83}
 @media(max-width:350px){.theme-row{padding-inline:11px}.theme-control{max-width:100%}}
+
+/* Keep primary actions distinct from the surface in both themes. */
+.btn.primary{border:2px solid #111;box-shadow:none}
+html[data-santino-theme="light"] .btn.primary{border-color:#111}
+html[data-santino-theme="light"] :is(.control input,.control select,.tab,.btn:not(.primary,.danger),.chip-btn){border-color:#687277}
+html[data-santino-theme="light"] :is(.tab[aria-pressed="true"],.btn.active){border-color:#365600}
+html[data-santino-theme="light"] :is(button,a,input,select,textarea):focus-visible{outline:2px solid #234b91;outline-offset:3px}
 </style>`;
 const themeScript=`<script id="santino-theme-js">
 (()=> {
