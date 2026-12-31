@@ -94,6 +94,27 @@ html[data-santino-theme="light"] :is(button,a,input,select,textarea):focus-visib
 html[data-santino-theme="light"] .hero::after {
   background:linear-gradient(180deg,transparent 0%,rgba(200,255,61,.12) 43%,rgba(180,207,112,.40) 68%,#d9dddf 100%) !important;
 }
+/* Selected controls use explicit foreground/background pairs, not --lime:
+   that token is dark green in the light theme. Keep focus distinct from selection. */
+html[data-santino-theme] :is(.tab[aria-pressed="true"],.btn.active){
+ background:#eaf5d1!important;color:#243b00!important;-webkit-text-fill-color:#243b00!important;
+ border:2px solid #52730e!important;box-shadow:inset 0 0 0 1px #fff!important;
+ animation:none!important;opacity:1!important;
+}
+html[data-santino-theme="dark"] :is(.tab[aria-pressed="true"],.btn.active){
+ background:#c8ff3d!important;color:#101508!important;-webkit-text-fill-color:#101508!important;
+ border-color:#101508!important;box-shadow:0 0 0 1px #c8ff3d!important;
+}
+html[data-santino-theme] .checkdays label:has(input:checked){
+ background:#eaf5d1!important;color:#243b00!important;border-color:#52730e!important;
+}
+html[data-santino-theme="dark"] .checkdays label:has(input:checked){
+ background:#c8ff3d!important;color:#101508!important;border-color:#101508!important;
+}
+html[data-santino-theme] .checkdays input{accent-color:#52730e}
+html[data-santino-theme="dark"] .checkdays input{accent-color:#c8ff3d}
+html[data-santino-theme="light"] :is(button,a,input,select,textarea):focus-visible{outline:3px solid #234b91!important;outline-offset:3px}
+html[data-santino-theme="dark"] :is(button,a,input,select,textarea):focus-visible{outline:3px solid #a8caff!important;outline-offset:3px}
 </style>`;
 const themeScript=`<script id="santino-theme-js">
 (()=> {
