@@ -10,7 +10,7 @@ const themeStyle = `<style id="santino-theme-style">
 #santino-theme-select option{background:var(--card);color:var(--white)}
 html[data-santino-theme="light"]{
   color-scheme:light;
-  --bg:#f4f5f5;--outer:#e9ebec;--card:#fcfcfd;--field:#eff1f1;--selected:#eaf5d1;--line:#cdd2d3;--soft-line:#d7dcdd;--hover:#e7eaeb;
+  --bg:#d9dddf;--outer:#cdd2d4;--card:#e5e8ea;--field:#dfe3e5;--selected:#eaf5d1;--line:#b7bfc2;--soft-line:#c3cace;--hover:#d3d8da;
   --lime:#466500;--white:#182013;--muted:#4e5947;
   --highlight:#c8ff3d;--outline:#668b16;--primary-text:#141a09;
 }
@@ -19,7 +19,7 @@ html[data-santino-theme="light"] .shell{box-shadow:0 14px 50px #18201315}
    light gradient below it and the visible selector give the panel its mode. */
 /* Match the customer panel's light photographic fade and dark readable headings. */
 html[data-santino-theme="light"] .hero{color:#182013}
-html[data-santino-theme="light"] .hero::after{background:linear-gradient(180deg,#f4f5f533 0%,#f4f5f580 42%,#f4f5f5f2 85%,#f4f5f5 100%)}
+html[data-santino-theme="light"] .hero::after{background:linear-gradient(180deg,#d9dddf33 0%,#d9dddf80 42%,#d9dddff2 85%,#d9dddf 100%)}
 html[data-santino-theme="light"] .hero h1{color:#182013;text-shadow:none}
 html[data-santino-theme="light"] :is(.hero h1 span,.hero .kicker){color:#466500;text-shadow:none}
 html[data-santino-theme="light"] .hero .sub{color:#4e5947;text-shadow:none}
@@ -84,7 +84,7 @@ const themeScript=`<script id="santino-theme-js">
  const key="santino-staff-theme-v2",valid=v=>["auto","light","dark"].includes(v);
  let choice="light";try{const v=localStorage.getItem(key);if(valid(v))choice=v}catch{}
  const system=window.matchMedia("(prefers-color-scheme: light)");
- function apply(){const light=choice==="light"||(choice==="auto"&&system.matches);document.documentElement.setAttribute("data-santino-theme",light?"light":"dark");const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",light?"#f4f5f5":"#100c09");const select=document.getElementById("santino-theme-select");if(select)select.value=choice}
+ function apply(){const light=choice==="light"||(choice==="auto"&&system.matches);document.documentElement.setAttribute("data-santino-theme",light?"light":"dark");const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",light?"#d9dddf":"#100c09");const select=document.getElementById("santino-theme-select");if(select)select.value=choice}
  apply();
  const changed=()=>{if(choice==="auto")apply()};
  if(system.addEventListener)system.addEventListener("change",changed);else system.addListener?.(changed);
