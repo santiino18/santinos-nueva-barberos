@@ -17,10 +17,13 @@ html[data-santino-theme="light"]{
 html[data-santino-theme="light"] .shell{box-shadow:0 14px 50px #18201315}
 /* The original photographic header remains deliberately cinematic; the
    light gradient below it and the visible selector give the panel its mode. */
-html[data-santino-theme="light"] .hero{color:#f5f2eb}
-html[data-santino-theme="light"] .hero .kicker,html[data-santino-theme="light"] .hero h1 span{color:#c8ff3d}
-html[data-santino-theme="light"] .hero .sub{color:#e8e5df}
-html[data-santino-theme="light"] .hero::after{background:linear-gradient(180deg,#100c0922 0%,#100c0970 48%,#100c09 98%)}
+/* Match the customer panel's light photographic fade and dark readable headings. */
+html[data-santino-theme="light"] .hero{color:#182013}
+html[data-santino-theme="light"] .hero::after{background:linear-gradient(180deg,#f4f5f533 0%,#f4f5f580 42%,#f4f5f5f2 85%,#f4f5f5 100%)}
+html[data-santino-theme="light"] .hero h1{color:#182013;text-shadow:none}
+html[data-santino-theme="light"] :is(.hero h1 span,.hero .kicker){color:#466500;text-shadow:none}
+html[data-santino-theme="light"] .hero .sub{color:#4e5947;text-shadow:none}
+
 html[data-santino-theme="light"] .live{background:var(--field);border-color:#b1c88e;color:#365600}
 html[data-santino-theme="light"] .live[data-state="offline"],html[data-santino-theme="light"] .live[data-state="error"]{color:#922f25;border-color:#cf9a90;background:#fce7e3}
 html[data-santino-theme="light"] .live[data-state="offline"]::before,html[data-santino-theme="light"] .live[data-state="error"]::before{background:#ad3e30}
@@ -78,15 +81,15 @@ html[data-santino-theme="light"] .mp-panel-alert article{border-color:#d9be83}
 </style>`;
 const themeScript=`<script id="santino-theme-js">
 (()=> {
- const key="santino-staff-theme-v1",valid=v=>["auto","light","dark"].includes(v);
- let choice="auto";try{const v=localStorage.getItem(key);if(valid(v))choice=v}catch{}
+ const key="santino-staff-theme-v2",valid=v=>["auto","light","dark"].includes(v);
+ let choice="light";try{const v=localStorage.getItem(key);if(valid(v))choice=v}catch{}
  const system=window.matchMedia("(prefers-color-scheme: light)");
  function apply(){const light=choice==="light"||(choice==="auto"&&system.matches);document.documentElement.setAttribute("data-santino-theme",light?"light":"dark");const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",light?"#f4f5f5":"#100c09");const select=document.getElementById("santino-theme-select");if(select)select.value=choice}
  apply();
  const changed=()=>{if(choice==="auto")apply()};
  if(system.addEventListener)system.addEventListener("change",changed);else system.addListener?.(changed);
- document.addEventListener("DOMContentLoaded",()=>{const select=document.getElementById("santino-theme-select");if(!select)return;select.value=choice;select.addEventListener("change",()=>{choice=valid(select.value)?select.value:"auto";try{localStorage.setItem(key,choice)}catch{}apply()})},{once:true});
- window.addEventListener("storage",e=>{if(e.key===key||e.key===null){choice=valid(e.newValue)?e.newValue:"auto";apply()}});
+ document.addEventListener("DOMContentLoaded",()=>{const select=document.getElementById("santino-theme-select");if(!select)return;select.value=choice;select.addEventListener("change",()=>{choice=valid(select.value)?select.value:"light";try{localStorage.setItem(key,choice)}catch{}apply()})},{once:true});
+ window.addEventListener("storage",e=>{if(e.key===key||e.key===null){choice=valid(e.newValue)?e.newValue:"light";apply()}});
 })();
 </script>`;
 const control=`<div class="theme-row"><label class="theme-control" for="santino-theme-select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg><span>Tema</span><select id="santino-theme-select" aria-label="Tema del panel"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label></div>`;

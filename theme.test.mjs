@@ -14,7 +14,7 @@ const result=staffThemeUI(original);
 const themeCode=result.match(/<script id="santino-theme-js">([\s\S]*?)<\/script>/)[1];
 function harness({systemLight=false,saved='auto',blocked=false,legacy=false}={}){
  const docListeners={},winListeners={},mediaListeners={},selectListeners={},stored=new Map();
- if(saved)stored.set('santino-staff-theme-v1',saved);
+ if(saved)stored.set('santino-staff-theme-v2',saved);
  const root={setAttribute:(k,v)=>root[k]=v},meta={setAttribute:(k,v)=>meta[k]=v};
  const select={value:'',addEventListener:(k,fn)=>selectListeners[k]=fn};
  let ready=false;
@@ -23,7 +23,7 @@ function harness({systemLight=false,saved='auto',blocked=false,legacy=false}={})
  const window={matchMedia:()=>media,addEventListener:(k,fn)=>winListeners[k]=fn};
  const localStorage={getItem:k=>{if(blocked)throw Error('denied');return stored.get(k)},setItem:(k,v)=>{if(blocked)throw Error('denied');stored.set(k,v)}};
  vm.runInNewContext(themeCode,{document,window,localStorage});ready=true;docListeners.DOMContentLoaded();
- return {root,meta,select,stored,change:v=>{select.value=v;selectListeners.change()},system:v=>{media.matches=v;mediaListeners.change()},storage:v=>winListeners.storage({key:'santino-staff-theme-v1',newValue:v})};
+ return {root,meta,select,stored,change:v=>{select.value=v;selectListeners.change()},system:v=>{media.matches=v;mediaListeners.change()},storage:v=>winListeners.storage({key:'santino-staff-theme-v2',newValue:v})};
 }
 test('staff routes serve one selector before login/app, preserve all existing HTML and script content',async()=>{
  for(const path of ['/','/equipo','/barberos']){
@@ -43,7 +43,7 @@ test('system, explicit selection, cross-tab, reload and invalid saved value',()=
  const h=harness({systemLight:true});
  assert.equal(h.root['data-santino-theme'],'light');assert.equal(h.meta.content,'#f4f5f5');assert.equal(h.select.value,'auto');
  h.system(false);assert.equal(h.root['data-santino-theme'],'dark');assert.equal(h.meta.content,'#100c09');
- h.change('light');h.system(false);assert.equal(h.root['data-santino-theme'],'light');assert.equal(h.stored.get('santino-staff-theme-v1'),'light');
+ h.change('light');h.system(false);assert.equal(h.root['data-santino-theme'],'light');assert.equal(h.stored.get('santino-staff-theme-v2'),'light');
  h.change('dark');h.system(true);assert.equal(h.root['data-santino-theme'],'dark');
  h.storage('auto');assert.equal(h.root['data-santino-theme'],'light');assert.equal(h.select.value,'auto');
  assert.equal(harness({saved:'dark',systemLight:true}).root['data-santino-theme'],'dark');
@@ -51,7 +51,7 @@ test('system, explicit selection, cross-tab, reload and invalid saved value',()=
 });
 test('disabled storage and older media query API remain functional',()=>{
  const h=harness({blocked:true,legacy:true,systemLight:true});
- assert.equal(h.root['data-santino-theme'],'light');h.system(false);assert.equal(h.root['data-santino-theme'],'dark');h.change('light');assert.equal(h.root['data-santino-theme'],'light');
+ assert.equal(h.root['data-santino-theme'],'light');h.change('auto');h.system(false);assert.equal(h.root['data-santino-theme'],'dark');h.change('light');assert.equal(h.root['data-santino-theme'],'light');
 });
 test('staff API routing, role, origin restrictions and forwarding are not modified',async()=>{
  let seen;const fixture={AGENDA:{idFromName:n=>n,get:id=>({fetch:r=>{seen=r;return Response.json({ok:true})}})}};
@@ -66,4 +66,13 @@ test('light palette uses neutral grays while maintaining green accents and dark 
  const vars=css.match(/html\[data-santino-theme="light"\]\{([^}]*)\}/)[1];
  for(const [name,value] of Object.entries({'bg':'#f4f5f5','outer':'#e9ebec','card':'#fcfcfd','field':'#eff1f1','line':'#cdd2d3','soft-line':'#d7dcdd','hover':'#e7eaeb','selected':'#eaf5d1','highlight':'#c8ff3d'}))assert.match(vars,new RegExp('--'+name+':'+value+';'));
  assert.match(css,/:hover\{background:var\(--hover\)\}/);
+});
+
+test('first visit defaults to light even when the device uses dark mode',()=>{
+ const h=harness({saved:null,systemLight:false});
+ assert.equal(h.root['data-santino-theme'],'light');
+ assert.equal(h.select.value,'light');
+ h.system(false);assert.equal(h.root['data-santino-theme'],'light');
+ h.change('dark');assert.equal(h.root['data-santino-theme'],'dark');
+ h.change('auto');assert.equal(h.root['data-santino-theme'],'dark');
 });
